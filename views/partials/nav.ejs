@@ -1,5 +1,30 @@
-<nav>
-    <a href="/">Domů</a>
-    <a href="/o-nas">O nás</a>
-    <a href="/kontakt">Kontakt</a>
+﻿<nav>
+    <div class="nav-left">
+        <a href="/">Domů</a>
+        <a href="/o-nas">O nás</a>
+        <a href="/kontakt">Kontakt</a>
+        <a href="/produkty">Produkty</a>
+
+        <% if (user) { %>
+            <details class="user-menu">
+                <summary>Uživatel ▾</summary>
+                <div class="dropdown">
+                    <span>Přihlášen: <strong><%= user.name %></strong></span>
+                    <a href="/profil">Profil</a>
+                    <a href="/profil#zrusit">Zrušit účet</a>
+                </div>
+            </details>
+        <% } %>
+    </div>
+
+    <div class="nav-right">
+        <% if (user) { %>
+            <form method="POST" action="/odhlasit" class="logout-form">
+                <button type="submit" class="btn">Odhlásit</button>
+            </form>
+        <% } else { %>
+            <a href="/prihlaseni" class="btn">Přihlásit</a>
+            <a href="/registrace" class="btn btn-primary">Registrovat</a>
+        <% } %>
+    </div>
 </nav>

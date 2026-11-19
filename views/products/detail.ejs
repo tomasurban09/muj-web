@@ -6,15 +6,11 @@
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <nav>
-        <a href="/">Domů</a>
-        <a href="/o-nas">O nás</a>
-        <a href="/kontakt">Kontakt</a>
-        <a href="/produkty">Produkty</a>
-    </nav>
+    <%- include('../partials/nav') %>
 
     <h1><%= product.name %></h1>
     <p>Cena: <%= product.price %> Kč</p>
     <a href="/produkty">Zpět na seznam</a>
 </body>
 </html>
+

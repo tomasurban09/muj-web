@@ -1,0 +1,21 @@
+﻿<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+
+<main>
+  <h1>Profil</h1>
+  <p>Jméno: <%= profile.name %></p>
+  <p>E-mail: <%= profile.email %></p>
+
+  <h2 id="zrusit">Zrušení účtu</h2>
+  <% if (error) { %><p style="color:red"><%= error %></p><% } %>
+  <form method="POST" action="/profil/smazat"
+        onsubmit="return confirm('Opravdu chceš trvale smazat účet?')">
+    <label>Pro potvrzení zadej heslo
+      <input type="password" name="password" required>
+    </label>
+    <button type="submit">Smazat účet</button>
+  </form>
+</main>
+
+<%- include('../partials/footer') %>
+

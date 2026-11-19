@@ -7,11 +7,31 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 const productRoutes = require("./routes/productRoutes");
+const authRoutes = require("./routes/authRoutes");
+const { gate } = require("./middleware/auth");
+const session = require("express-session");
 
 app.set("view engine", "ejs");
 
 app.use(express.static("public"));
 app.use(express.urlencoded({ extended: true }));
+
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: { httpOnly: true, sameSite: "lax", maxAge: 1000 * 60 * 60 * 24 * 7 },
+  })
+);
+
+app.use((req, res, next) => {
+  res.locals.user = req.session.user || null;
+  next();
+});
+
+app.use("/", authRoutes);
+app.use(gate);
 
 app.get("/", (req, res) => {
   res.render("index", {
@@ -30,6 +50,9 @@ app.get("/kontakt", (req, res) => {
 
 app.use("/produkty", productRoutes);
 
+
 app.listen(PORT, () => {
   console.log(`Server běží na http://localhost:${PORT}`);
 });
+
+
