@@ -2,12 +2,14 @@
 <%- include('../partials/nav') %>
 
 <main>
-  <h1>Tato stránka je jen pro přihlášené</h1>
-  <p>Pro zobrazení obsahu se prosím přihlas, nebo si vytvoř nový účet.</p>
-  <p>
-    <a href="/prihlaseni">Přihlásit se</a> |
-    <a href="/registrace">Registrovat se</a>
-  </p>
+  <div class="card auth-card" style="text-align:center">
+    <h1>Obsah jen pro přihlášené</h1>
+    <p class="subtitle">Pro zobrazení této stránky se prosím přihlas, nebo si vytvoř nový účet.</p>
+    <p>
+      <a href="/prihlaseni" class="btn btn-outline">Přihlásit se</a>
+      <a href="/registrace" class="btn">Registrovat se</a>
+    </p>
+  </div>
 </main>
 
 <%- include('../partials/footer') %>

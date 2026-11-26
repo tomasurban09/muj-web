@@ -2,20 +2,31 @@
 <%- include('../partials/nav') %>
 
 <main>
-  <h1>Profil</h1>
-  <p>Jméno: <%= profile.name %></p>
-  <p>E-mail: <%= profile.email %></p>
+  <div class="card auth-card" style="max-width:560px">
+    <div class="profile-head">
+      <div class="avatar"><%= profile.name.charAt(0).toUpperCase() %></div>
+      <div>
+        <h1><%= profile.name %></h1>
+        <p><%= profile.email %></p>
+      </div>
+    </div>
+  </div>
 
-  <h2 id="zrusit">Zrušení účtu</h2>
-  <% if (error) { %><p style="color:red"><%= error %></p><% } %>
-  <form method="POST" action="/profil/smazat"
-        onsubmit="return confirm('Opravdu chceš trvale smazat účet?')">
-    <label>Pro potvrzení zadej heslo
-      <input type="password" name="password" required>
-    </label>
-    <button type="submit">Smazat účet</button>
-  </form>
+  <div class="card auth-card danger-zone" style="max-width:560px">
+    <h2 id="zrusit">Zrušení účtu</h2>
+    <p class="subtitle">Účet i všechny tvoje produkty budou trvale smazány.</p>
+
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+    <form method="POST" action="/profil/smazat"
+          onsubmit="return confirm('Opravdu chceš trvale smazat účet i všechny své produkty?')">
+      <div class="field">
+        <label for="password">Pro potvrzení zadej heslo</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-danger">Smazat účet</button>
+    </form>
+  </div>
 </main>
 
 <%- include('../partials/footer') %>
-

@@ -2,16 +2,34 @@
 <%- include('../partials/nav') %>
 
 <main>
-  <h1>Registrace</h1>
-  <% if (error) { %><p style="color:red"><%= error %></p><% } %>
+  <div class="card auth-card">
+    <h1>Vytvořit účet</h1>
+    <p class="subtitle">Zaregistruj se a získej přístup ke všem stránkám.</p>
 
-  <form method="POST" action="/registrace">
-    <label>Jméno <input type="text" name="name" value="<%= form.name || '' %>" required></label><br>
-    <label>E-mail <input type="email" name="email" value="<%= form.email || '' %>" required></label><br>
-    <label>Heslo <input type="password" name="password" minlength="8" required></label><br>
-    <label>Heslo znovu <input type="password" name="password2" minlength="8" required></label><br>
-    <button type="submit">Registrovat</button>
-  </form>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+    <form method="POST" action="/registrace">
+      <div class="field">
+        <label for="name">Jméno</label>
+        <input type="text" id="name" name="name" value="<%= form.name || '' %>" required>
+      </div>
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" value="<%= form.email || '' %>" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Heslo (min. 8 znaků)</label>
+        <input type="password" id="password" name="password" minlength="8" autocomplete="new-password" required>
+      </div>
+      <div class="field">
+        <label for="password2">Heslo znovu</label>
+        <input type="password" id="password2" name="password2" minlength="8" autocomplete="new-password" required>
+      </div>
+      <button type="submit" class="btn btn-block">Registrovat se</button>
+    </form>
+
+    <p class="form-foot">Už máš účet? <a href="/prihlaseni">Přihlásit se</a></p>
+  </div>
 </main>
 
 <%- include('../partials/footer') %>

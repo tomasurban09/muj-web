@@ -1,0 +1,37 @@
+﻿<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+
+<main>
+  <h1><%= title %></h1>
+
+  <h2>Přidat nový produkt</h2>
+  <form action="/produkty/add" method="POST">
+    <input type="text" name="name" placeholder="Název produktu" required>
+    <input type="number" step="0.01" name="price" placeholder="Cena (Kč)" required>
+    <button type="submit">Přidat produkt</button>
+  </form>
+
+  <h2>Seznam produktů</h2>
+  <% if (products.length === 0) { %>
+    <p>Žádné produkty nebyly nalezeny.</p>
+  <% } else { %>
+    <ul>
+      <% products.forEach(product => { %>
+        <li>
+          <a href="/produkty/<%= product.id %>"><strong><%= product.name %></strong></a>
+          - <%= product.price %> Kč
+          <% if (product.userName) { %>
+            <small>(přidal: <%= product.userName %>)</small>
+          <% } %>
+          <% if (user && product.userId === user.id) { %>
+            <form action="/produkty/delete/<%= product.id %>" method="POST" style="display:inline;">
+              <button type="submit" onclick="return confirm('Opravdu smazat?')">Smazat</button>
+            </form>
+          <% } %>
+        </li>
+      <% }); %>
+    </ul>
+  <% } %>
+</main>
+</body>
+</html>

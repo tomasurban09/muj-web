@@ -27,6 +27,7 @@ app.use(
 
 app.use((req, res, next) => {
   res.locals.user = req.session.user || null;
+  res.locals.path = req.path;
   next();
 });
 
@@ -54,5 +55,6 @@ app.use("/produkty", productRoutes);
 app.listen(PORT, () => {
   console.log(`Server běží na http://localhost:${PORT}`);
 });
+
 
 

@@ -1,122 +1,222 @@
+﻿:root {
+  --primary: #4f46e5;
+  --primary-dark: #4338ca;
+  --primary-soft: #eef2ff;
+  --bg: #f4f5f9;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --danger: #dc2626;
+  --danger-dark: #b91c1c;
+  --nav: #111827;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.08), 0 4px 16px rgba(16, 24, 40, 0.06);
+}
+
+* { box-sizing: border-box; }
+
 body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    background: #f4f4f4;
-    color: #222;
-}
-
-nav {
-    background: #222;
-    padding: 15px;
-}
-
-nav a {
-    color: white;
-    text-decoration: none;
-    margin-right: 20px;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
 }
 
 main {
-    max-width: 1000px;
-    margin: 40px auto;
-    padding: 20px;
-    background: white;
-}
-
-footer {
-    text-align: center;
-    padding: 20px;
-    background: #222;
-    color: white;
-}
-/* ===== Navigace s uživatelskou nabídkou ===== */
-nav { display: flex; gap: 1rem; align-items: center; }
-.user-menu { position: relative; }
-.user-menu summary { cursor: pointer; list-style: none; }
-.user-menu summary::-webkit-details-marker { display: none; }
-.user-menu .dropdown {
-  position: absolute;
-  right: 0;
-  top: 100%;
-  min-width: 190px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding: 0.8rem;
-  background: #fff;
-  color: #222;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 10;
-}
-.user-menu .dropdown a { color: #222; text-decoration: none; }
-.user-menu .dropdown a:hover { text-decoration: underline; }
-.user-menu .dropdown button {
   width: 100%;
-  cursor: pointer;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem;
+  flex: 1;
 }
 
-/* ===== Rozložení navigace: odkazy vlevo, uživatel vpravo ===== */
-nav { display: flex; align-items: center; justify-content: space-between; }
-.nav-left, .nav-right { display: flex; align-items: center; gap: 1rem; }
-.nav-right { margin-left: auto; padding-right: 1rem; }
-.logout-form { margin: 0; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.5rem; }
+h2 { font-size: 1.25rem; margin: 0 0 1rem; }
+a { color: var(--primary); }
 
-.btn {
-  display: inline-block;
-  padding: 0.4rem 0.9rem;
-  border: 1px solid #fff;
-  border-radius: 6px;
-  background: transparent;
-  color: #fff;
-  font: inherit;
+/* ===== Navigace ===== */
+.site-header { background: var(--nav); position: sticky; top: 0; z-index: 50; }
+.navbar {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.brand { color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.nav-left, .nav-right { display: flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; }
+.nav-right { margin-left: auto; gap: 0.6rem; }
+
+.nav-left > a, .user-menu summary {
+  color: #d1d5db;
   text-decoration: none;
+  padding: 0.45rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
   cursor: pointer;
+  transition: background 0.15s, color 0.15s;
 }
-.btn:hover { background: rgba(255, 255, 255, 0.15); }
-.btn-primary { background: #2f80ed; border-color: #2f80ed; }
-.btn-primary:hover { background: #1e66c8; }
+.nav-left > a:hover, .user-menu summary:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.nav-left > a.active, .user-menu[open] summary { background: rgba(255, 255, 255, 0.14); color: #fff; }
 
-/* ===== Navigace: odkazy vlevo, přihlášení vpravo ===== */
-nav { display: flex; align-items: center; justify-content: space-between; }
-.nav-left, .nav-right { display: flex; align-items: center; gap: 1rem; }
-.nav-right { margin-left: auto; padding-right: 1rem; }
-.logout-form { margin: 0; }
-
-.btn {
-  display: inline-block;
-  padding: 0.4rem 0.9rem;
-  border: 1px solid #fff;
-  border-radius: 6px;
-  background: transparent;
-  color: #fff;
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-.btn:hover { background: rgba(255, 255, 255, 0.15); }
-.btn-primary { background: #2f80ed; border-color: #2f80ed; }
-.btn-primary:hover { background: #1e66c8; }
-
-.user-menu { position: relative; color: #fff; }
-.user-menu summary { cursor: pointer; list-style: none; padding: 0 0.5rem; }
+.user-menu { position: relative; }
+.user-menu summary { list-style: none; display: block; }
 .user-menu summary::-webkit-details-marker { display: none; }
-.user-menu .dropdown {
+.dropdown {
   position: absolute;
+  top: calc(100% + 8px);
   left: 0;
-  top: 100%;
-  min-width: 190px;
+  min-width: 220px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: 0.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  padding: 0.8rem;
-  background: #fff;
-  color: #222;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 10;
 }
-.user-menu .dropdown a { color: #222; text-decoration: none; padding: 0; }
-.user-menu .dropdown a:hover { text-decoration: underline; }
+.dropdown .who {
+  padding: 0.5rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.35rem;
+}
+.dropdown a { color: var(--text); padding: 0.5rem 0.75rem; border-radius: 6px; text-decoration: none; }
+.dropdown a:hover { background: var(--primary-soft); color: var(--primary); }
+.logout-form { margin: 0; }
+
+/* ===== Tlačítka ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn:hover { background: var(--primary-dark); }
+.btn-outline { background: transparent; color: var(--primary); border-color: var(--primary); }
+.btn-outline:hover { background: var(--primary-soft); }
+.btn-danger { background: var(--danger); }
+.btn-danger:hover { background: var(--danger-dark); }
+.btn-sm { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
+.btn-block { width: 100%; }
+.btn-nav { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.4); }
+.btn-nav:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* ===== Karty a formuláře ===== */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.75rem;
+}
+.auth-card { max-width: 440px; margin: 1.5rem auto; }
+.auth-card h1 { font-size: 1.6rem; }
+.subtitle { color: var(--muted); margin: 0 0 1.5rem; }
+
+.field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
+.field label { font-weight: 600; font-size: 0.9rem; }
+input[type="text"], input[type="email"], input[type="password"], input[type="number"] {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+}
+.alert { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.92rem; }
+.alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.form-foot { text-align: center; margin: 1.25rem 0 0; color: var(--muted); font-size: 0.92rem; }
+
+/* ===== Úvodní stránka ===== */
+.hero {
+  text-align: center;
+  padding: 3.5rem 1.5rem;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.hero h1 { font-size: 2.5rem; }
+.hero p { font-size: 1.15rem; opacity: 0.92; max-width: 560px; margin: 0 auto 1.5rem; }
+.hero .btn { background: #fff; color: var(--primary); }
+.hero .btn:hover { background: var(--primary-soft); }
+
+.quick-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+.quick { text-decoration: none; color: inherit; transition: transform 0.15s; }
+.quick:hover { transform: translateY(-3px); }
+.quick h3 { margin: 0 0 0.4rem; color: var(--primary); }
+.quick p { margin: 0; color: var(--muted); }
+
+/* ===== Produkty ===== */
+.page-head { margin-bottom: 1.5rem; }
+.page-head p { color: var(--muted); margin: 0; }
+.add-form { display: grid; grid-template-columns: 1fr 180px auto; gap: 0.75rem; align-items: center; }
+.section-title { margin: 2rem 0 0.5rem; }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.25rem; margin-top: 1rem; }
+.product-card { display: flex; flex-direction: column; gap: 0.4rem; padding: 1.25rem; }
+.product-card h3 { margin: 0; font-size: 1.1rem; }
+.product-card h3 a { color: var(--text); text-decoration: none; }
+.product-card h3 a:hover { color: var(--primary); }
+.price { font-size: 1.35rem; font-weight: 700; color: var(--primary); }
+.meta { color: var(--muted); font-size: 0.85rem; }
+.card-actions { margin-top: auto; padding-top: 0.75rem; display: flex; gap: 0.5rem; }
+.card-actions form { margin: 0; }
+.empty { text-align: center; color: var(--muted); padding: 2.5rem; }
+.detail-card { max-width: 560px; }
+
+/* ===== Profil ===== */
+.profile-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+.avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: var(--primary); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; font-weight: 700;
+}
+.profile-head h1 { margin: 0; font-size: 1.5rem; }
+.profile-head p { margin: 0; color: var(--muted); }
+.danger-zone { margin-top: 1.5rem; border-color: #fecaca; }
+.danger-zone h2 { color: var(--danger); }
+
+/* ===== Patička ===== */
+.site-footer {
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  border-top: 1px solid var(--border);
+  background: #fff;
+}
+.site-footer p { margin: 0; }
+
+/* ===== Mobil ===== */
+@media (max-width: 640px) {
+  .add-form { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 1.9rem; }
+  .nav-right { margin-left: 0; width: 100%; }
+  .navbar { gap: 0.75rem; }
+}

@@ -1,17 +1,27 @@
-﻿<!DOCTYPE html>
-<html lang="cs">
-<head>
-    <meta charset="UTF-8">
-    <title><%= title %></title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-    <%- include('partials/nav') %>
+﻿<%- include('partials/header') %>
+<%- include('partials/nav') %>
 
+<main>
+  <section class="hero">
     <h1><%= title %></h1>
     <p><%= message %></p>
+    <a href="/produkty" class="btn">Prohlédnout produkty</a>
+  </section>
 
-    <p>Prohlédněte si náš <a href="/produkty">katalog produktů</a>.</p>
-</body>
-</html>
+  <section class="quick-links">
+    <a href="/produkty" class="card quick">
+      <h3>Produkty</h3>
+      <p>Prohlédni si katalog nebo přidej vlastní produkt.</p>
+    </a>
+    <a href="/o-nas" class="card quick">
+      <h3>O nás</h3>
+      <p>Zjisti, o čem tenhle web je.</p>
+    </a>
+    <a href="/kontakt" class="card quick">
+      <h3>Kontakt</h3>
+      <p>Ozvi se nám.</p>
+    </a>
+  </section>
+</main>
 
+<%- include('partials/footer') %>

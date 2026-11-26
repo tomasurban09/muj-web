@@ -1,0 +1,13 @@
+﻿<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+
+<main>
+  <h1><%= product.name %></h1>
+  <p>Cena: <%= product.price %> Kč</p>
+  <% if (product.userName) { %>
+    <p>Přidal: <%= product.userName %></p>
+  <% } %>
+  <a href="/produkty">Zpět na seznam</a>
+</main>
+</body>
+</html>

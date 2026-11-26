@@ -2,12 +2,21 @@
 <%- include('../partials/nav') %>
 
 <main>
-  <h1><%= product.name %></h1>
-  <p>Cena: <%= product.price %> Kč</p>
-  <% if (product.userName) { %>
-    <p>Přidal: <%= product.userName %></p>
-  <% } %>
-  <a href="/produkty">Zpět na seznam</a>
+  <div class="card detail-card">
+    <h1><%= product.name %></h1>
+    <div class="price"><%= product.price %> Kč</div>
+    <% if (product.userName) { %>
+      <p class="meta">Přidal: <%= product.userName %></p>
+    <% } %>
+    <div class="card-actions">
+      <a href="/produkty" class="btn btn-outline">Zpět na seznam</a>
+      <% if (user && product.userId === user.id) { %>
+        <form action="/produkty/delete/<%= product.id %>" method="POST">
+          <button type="submit" class="btn btn-danger" onclick="return confirm('Opravdu smazat?')">Smazat</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
 </main>
-</body>
-</html>
+
+<%- include('../partials/footer') %>

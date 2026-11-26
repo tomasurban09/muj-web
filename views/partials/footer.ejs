@@ -1,6 +1,13 @@
-<footer>
-    <p>&copy; 2026 Můj web</p>
+﻿<footer class="site-footer">
+    <p>&copy; <%= new Date().getFullYear() %> Můj web</p>
 </footer>
 
+<script>
+document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.user-menu[open]').forEach(function (d) {
+        if (!d.contains(e.target)) d.removeAttribute('open');
+    });
+});
+</script>
 </body>
 </html>

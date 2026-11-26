@@ -1,0 +1,122 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f4f4f4;
+    color: #222;
+}
+
+nav {
+    background: #222;
+    padding: 15px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-right: 20px;
+}
+
+main {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 20px;
+    background: white;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #222;
+    color: white;
+}
+/* ===== Navigace s uživatelskou nabídkou ===== */
+nav { display: flex; gap: 1rem; align-items: center; }
+.user-menu { position: relative; }
+.user-menu summary { cursor: pointer; list-style: none; }
+.user-menu summary::-webkit-details-marker { display: none; }
+.user-menu .dropdown {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  background: #fff;
+  color: #222;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 10;
+}
+.user-menu .dropdown a { color: #222; text-decoration: none; }
+.user-menu .dropdown a:hover { text-decoration: underline; }
+.user-menu .dropdown button {
+  width: 100%;
+  cursor: pointer;
+}
+
+/* ===== Rozložení navigace: odkazy vlevo, uživatel vpravo ===== */
+nav { display: flex; align-items: center; justify-content: space-between; }
+.nav-left, .nav-right { display: flex; align-items: center; gap: 1rem; }
+.nav-right { margin-left: auto; padding-right: 1rem; }
+.logout-form { margin: 0; }
+
+.btn {
+  display: inline-block;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.15); }
+.btn-primary { background: #2f80ed; border-color: #2f80ed; }
+.btn-primary:hover { background: #1e66c8; }
+
+/* ===== Navigace: odkazy vlevo, přihlášení vpravo ===== */
+nav { display: flex; align-items: center; justify-content: space-between; }
+.nav-left, .nav-right { display: flex; align-items: center; gap: 1rem; }
+.nav-right { margin-left: auto; padding-right: 1rem; }
+.logout-form { margin: 0; }
+
+.btn {
+  display: inline-block;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.15); }
+.btn-primary { background: #2f80ed; border-color: #2f80ed; }
+.btn-primary:hover { background: #1e66c8; }
+
+.user-menu { position: relative; color: #fff; }
+.user-menu summary { cursor: pointer; list-style: none; padding: 0 0.5rem; }
+.user-menu summary::-webkit-details-marker { display: none; }
+.user-menu .dropdown {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  background: #fff;
+  color: #222;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 10;
+}
+.user-menu .dropdown a { color: #222; text-decoration: none; padding: 0; }
+.user-menu .dropdown a:hover { text-decoration: underline; }

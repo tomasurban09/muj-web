@@ -2,14 +2,26 @@
 <%- include('../partials/nav') %>
 
 <main>
-  <h1>Přihlášení</h1>
-  <% if (error) { %><p style="color:red"><%= error %></p><% } %>
+  <div class="card auth-card">
+    <h1>Přihlášení</h1>
+    <p class="subtitle">Vítej zpět, přihlas se ke svému účtu.</p>
 
-  <form method="POST" action="/prihlaseni">
-    <label>E-mail <input type="email" name="email" required></label><br>
-    <label>Heslo <input type="password" name="password" required></label><br>
-    <button type="submit">Přihlásit</button>
-  </form>
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+    <form method="POST" action="/prihlaseni">
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Heslo</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-block">Přihlásit se</button>
+    </form>
+
+    <p class="form-foot">Nemáš účet? <a href="/registrace">Zaregistruj se</a></p>
+  </div>
 </main>
 
 <%- include('../partials/footer') %>
