@@ -1,36 +1,43 @@
-﻿const db = require("../config/database");
+﻿const fs = require("fs");
+const path = require("path");
 
-db.run(`
-  CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    created_at TEXT DEFAULT CURRENT_TIMESTAMP
-  )
-`);
+const filePath = path.join(__dirname, "../users.json");
 
-const get = (sql, params = []) =>
-  new Promise((resolve, reject) =>
-    db.get(sql, params, (err, row) => (err ? reject(err) : resolve(row)))
-  );
+function getUsers() {
+  try {
+    const data = fs.readFileSync(filePath, "utf8");
+    return JSON.parse(data);
+  } catch (err) {
+    return [];
+  }
+}
 
-const run = (sql, params = []) =>
-  new Promise((resolve, reject) =>
-    db.run(sql, params, function (err) {
-      err ? reject(err) : resolve(this);
-    })
-  );
+function saveUsers(users) {
+  fs.writeFileSync(filePath, JSON.stringify(users, null, 2), "utf8");
+}
 
 module.exports = {
-  findByEmail: (email) => get("SELECT * FROM users WHERE email = ?", [email]),
-  findById: (id) => get("SELECT * FROM users WHERE id = ?", [id]),
-  create: async (name, email, passwordHash) => {
-    const result = await run(
-      "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
-      [name, email, passwordHash]
-    );
-    return result.lastID;
+  findByEmail: (email) => getUsers().find((u) => u.email === email),
+
+  findById: (id) => getUsers().find((u) => u.id === id),
+
+  create: (name, email, passwordHash) => {
+    const users = getUsers();
+    const user = {
+      id: Date.now().toString(),
+      name,
+      email,
+      password_hash: passwordHash
+    };
+    users.push(user);
+    saveUsers(users);
+    return user.id;
   },
-  deleteById: (id) => run("DELETE FROM users WHERE id = ?", [id]),
+
+  deleteById: (id) => {
+    const users = getUsers();
+    const filtered = users.filter((u) => u.id !== id);
+    saveUsers(filtered);
+    return filtered.length !== users.length;
+  }
 };

@@ -1,5 +1,6 @@
 ﻿const bcrypt = require("bcryptjs");
 const User = require("../models/userModel");
+const Product = require("../models/productModel");
 
 exports.showRegister = (req, res) => {
   res.render("auth/register", { title: "Registrace", error: null, form: {} });
@@ -78,6 +79,7 @@ exports.deleteAccount = async (req, res) => {
         error: "Špatné heslo, účet nebyl smazán.",
       });
     }
+    Product.deleteByUserId(user.id);
     await User.deleteById(user.id);
     req.session.destroy(() => {
       res.clearCookie("connect.sid");
@@ -88,3 +90,4 @@ exports.deleteAccount = async (req, res) => {
     res.status(500).send("Chyba serveru.");
   }
 };
+

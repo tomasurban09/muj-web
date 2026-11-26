@@ -18,23 +18,36 @@ function saveProducts(products) {
 
 module.exports = {
   getAll: () => getProducts(),
-  
-  create: (newProduct) => {
+
+  getById: (id) => getProducts().find((p) => p.id === id),
+
+  create: (newProduct, owner) => {
     const products = getProducts();
     const product = {
       id: Date.now().toString(),
       name: newProduct.name,
-      price: Number(newProduct.price)
+      price: Number(newProduct.price),
+      userId: owner.id,
+      userName: owner.name
     };
     products.push(product);
     saveProducts(products);
     return product;
   },
 
-  deleteById: (id) => {
+  // smaže produkt jen tehdy, když patří danému uživateli
+  deleteById: (id, userId) => {
     const products = getProducts();
-    const filtered = products.filter(p => p.id !== id);
+    const filtered = products.filter((p) => !(p.id === id && p.userId === userId));
     saveProducts(filtered);
     return filtered.length !== products.length;
+  },
+
+  // smaže všechny produkty uživatele (při zrušení účtu)
+  deleteByUserId: (userId) => {
+    const products = getProducts();
+    const filtered = products.filter((p) => p.userId !== userId);
+    saveProducts(filtered);
+    return products.length - filtered.length;
   }
 };

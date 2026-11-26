@@ -1,13 +1,8 @@
-﻿<!DOCTYPE html>
-<html lang="cs">
-<head>
-  <meta charset="UTF-8">
-  <title><%= title %></title>
-  <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
+﻿<%- include('../partials/header') %>
+<%- include('../partials/nav') %>
+
+<main>
   <h1><%= title %></h1>
-  <a href="/">Zpět na hlavní stránku</a>
 
   <h2>Přidat nový produkt</h2>
   <form action="/produkty/add" method="POST">
@@ -23,13 +18,20 @@
     <ul>
       <% products.forEach(product => { %>
         <li>
-          <strong><%= product.name %></strong> - <%= product.price %> Kč
-          <form action="/produkty/delete/<%= product.id %>" method="POST" style="display:inline;">
-            <button type="submit" onclick="return confirm('Opravdu smazat?')">Smazat</button>
-          </form>
+          <a href="/produkty/<%= product.id %>"><strong><%= product.name %></strong></a>
+          - <%= product.price %> Kč
+          <% if (product.userName) { %>
+            <small>(přidal: <%= product.userName %>)</small>
+          <% } %>
+          <% if (user && product.userId === user.id) { %>
+            <form action="/produkty/delete/<%= product.id %>" method="POST" style="display:inline;">
+              <button type="submit" onclick="return confirm('Opravdu smazat?')">Smazat</button>
+            </form>
+          <% } %>
         </li>
       <% }); %>
     </ul>
   <% } %>
+</main>
 </body>
 </html>
