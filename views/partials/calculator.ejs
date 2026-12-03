@@ -1,0 +1,69 @@
+﻿<link rel="stylesheet" href="/css/calculator.css">
+
+<div class="calc-overlay" id="calculator" role="dialog" aria-modal="true" aria-labelledby="calc-title" hidden>
+  <div class="calc-window" tabindex="-1">
+
+    <div class="calc-titlebar">
+      <svg class="calc-icon" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="2" y="1" width="12" height="14" rx="1.5" fill="#6b7a80"/>
+        <rect x="3.5" y="2.5" width="9" height="3" fill="#cfe3ea"/>
+        <g fill="#e6eef1">
+          <rect x="3.5" y="7" width="2" height="1.6"/><rect x="7" y="7" width="2" height="1.6"/><rect x="10.5" y="7" width="2" height="1.6"/>
+          <rect x="3.5" y="10" width="2" height="1.6"/><rect x="7" y="10" width="2" height="1.6"/><rect x="10.5" y="10" width="2" height="1.6" fill="#f59e0b"/>
+        </g>
+      </svg>
+      <span class="calc-title" id="calc-title">Kalkulačka</span>
+      <button type="button" class="calc-close" data-calc-close aria-label="Zavřít kalkulačku" title="Zavřít (Esc)">&#10005;</button>
+    </div>
+
+    <div class="calc-mode">Standardní</div>
+
+    <div class="calc-display" aria-live="polite">
+      <div class="calc-expr" id="calc-expr"></div>
+      <div class="calc-result" id="calc-result">0</div>
+    </div>
+
+    <div class="calc-memory">
+      <button type="button" class="calc-btn calc-mem" data-action="mc" disabled>MC</button>
+      <button type="button" class="calc-btn calc-mem" data-action="mr" disabled>MR</button>
+      <button type="button" class="calc-btn calc-mem" data-action="mplus">M+</button>
+      <button type="button" class="calc-btn calc-mem" data-action="mminus">M&minus;</button>
+      <button type="button" class="calc-btn calc-mem" data-action="ms">MS</button>
+    </div>
+
+    <div class="calc-keys">
+      <button type="button" class="calc-btn fn" data-action="percent">%</button>
+      <button type="button" class="calc-btn fn" data-action="ce">CE</button>
+      <button type="button" class="calc-btn fn" data-action="c">C</button>
+      <button type="button" class="calc-btn fn" data-action="back" aria-label="Smazat poslední znak">&#9003;</button>
+
+      <button type="button" class="calc-btn fn" data-action="recip"><i>&sup1;&frasl;</i><i>x</i></button>
+      <button type="button" class="calc-btn fn" data-action="sqr"><i>x</i><sup>2</sup></button>
+      <button type="button" class="calc-btn fn" data-action="sqrt"><sup>2</sup>&radic;<i>x</i></button>
+      <button type="button" class="calc-btn fn" data-action="op" data-value="/">&divide;</button>
+
+      <button type="button" class="calc-btn num" data-action="digit" data-value="7">7</button>
+      <button type="button" class="calc-btn num" data-action="digit" data-value="8">8</button>
+      <button type="button" class="calc-btn num" data-action="digit" data-value="9">9</button>
+      <button type="button" class="calc-btn fn" data-action="op" data-value="*">&times;</button>
+
+      <button type="button" class="calc-btn num" data-action="digit" data-value="4">4</button>
+      <button type="button" class="calc-btn num" data-action="digit" data-value="5">5</button>
+      <button type="button" class="calc-btn num" data-action="digit" data-value="6">6</button>
+      <button type="button" class="calc-btn fn" data-action="op" data-value="-">&minus;</button>
+
+      <button type="button" class="calc-btn num" data-action="digit" data-value="1">1</button>
+      <button type="button" class="calc-btn num" data-action="digit" data-value="2">2</button>
+      <button type="button" class="calc-btn num" data-action="digit" data-value="3">3</button>
+      <button type="button" class="calc-btn fn" data-action="op" data-value="+">+</button>
+
+      <button type="button" class="calc-btn num" data-action="neg">&plusmn;</button>
+      <button type="button" class="calc-btn num" data-action="digit" data-value="0">0</button>
+      <button type="button" class="calc-btn num" data-action="decimal">,</button>
+      <button type="button" class="calc-btn eq" data-action="equals">=</button>
+    </div>
+
+  </div>
+</div>
+
+<script src="/js/calculator.js" defer></script>

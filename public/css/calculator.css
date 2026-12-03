@@ -1,0 +1,169 @@
+/* ===== Kalkulačka (vzhled jako ve Windows) ===== */
+.calc-overlay {
+  --calc-bg: #202b2e;
+  --calc-num: #343f42;
+  --calc-num-hover: #3f4b4e;
+  --calc-fn: #2a3538;
+  --calc-fn-hover: #354144;
+  --calc-text: #ffffff;
+  --calc-muted: #8d9a9e;
+  --calc-eq: #a9a9a9;          /* barvu tlačítka "=" změníš tady */
+  --calc-eq-hover: #bdbdbd;
+  --calc-key-h: 54px;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.55);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.calc-overlay[hidden] { display: none; }
+.calc-overlay.is-open { opacity: 1; }
+body.calc-lock { overflow: hidden; }
+
+.calc-window:focus { outline: none; }
+.calc-window {
+  width: 100%;
+  max-width: 340px;
+  max-height: 100%;
+  overflow: auto;
+  background: var(--calc-bg);
+  color: var(--calc-text);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translateY(12px) scale(0.97);
+  transition: transform 0.15s ease;
+}
+.calc-overlay.is-open .calc-window { transform: none; }
+
+/* --- titulek okna --- */
+.calc-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0 0 0.75rem;
+  height: 38px;
+  font-size: 0.8rem;
+}
+.calc-icon { width: 16px; height: 16px; }
+.calc-title { flex: 1; }
+.calc-close {
+  width: 46px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--calc-text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  border-radius: 0 9px 0 0;
+  transition: background 0.1s;
+}
+.calc-close:hover { background: #c42b1c; }
+.calc-close:active { background: #a02317; }
+
+.calc-mode { padding: 0.25rem 1rem 0; font-size: 1.15rem; font-weight: 600; }
+
+/* --- displej --- */
+.calc-display {
+  min-height: 110px;
+  padding: 0.5rem 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  text-align: right;
+  overflow: hidden;
+}
+.calc-expr {
+  min-height: 1.3rem;
+  font-size: 0.9rem;
+  color: var(--calc-muted);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.calc-result {
+  max-width: 100%;
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.calc-result.sm { font-size: 2.3rem; }
+.calc-result.xs { font-size: 1.7rem; }
+.calc-result.xxs { font-size: 1.3rem; }
+.calc-result.err { font-size: 1.5rem; }
+
+/* --- tlačítka --- */
+.calc-memory {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 0 4px 4px;
+}
+.calc-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  padding: 0 4px 4px;
+}
+
+.calc-btn {
+  height: var(--calc-key-h);
+  border: 0;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 1.15rem;
+  color: var(--calc-text);
+  background: var(--calc-fn);
+  cursor: pointer;
+  transition: background 0.08s, transform 0.08s, box-shadow 0.08s, filter 0.08s;
+  -webkit-tap-highlight-color: transparent;
+}
+.calc-btn.num { background: var(--calc-num); font-weight: 600; font-size: 1.25rem; }
+.calc-btn.fn:hover { background: var(--calc-fn-hover); }
+.calc-btn.num:hover { background: var(--calc-num-hover); }
+.calc-btn i { font-family: "Times New Roman", Georgia, serif; font-size: 1.1em; }
+.calc-btn sup { font-size: 0.6em; }
+
+.calc-btn.eq { background: var(--calc-eq); color: #111; font-size: 1.5rem; font-weight: 600; }
+.calc-btn.eq:hover { background: var(--calc-eq-hover); }
+
+/* efekt "promáčknutí" při kliknutí / stisku klávesy */
+.calc-btn:active,
+.calc-btn.is-pressed {
+  transform: scale(0.94);
+  filter: brightness(0.78);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.calc-btn.calc-mem {
+  height: 32px;
+  background: transparent;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 4px;
+}
+.calc-btn.calc-mem:hover:not(:disabled) { background: var(--calc-fn); }
+.calc-btn.calc-mem:disabled { color: #5b686c; cursor: default; }
+.calc-btn.calc-mem:disabled:active { transform: none; filter: none; box-shadow: none; }
+
+.calc-btn:focus-visible,
+.calc-close:focus-visible { outline: 2px solid #8ab4ff; outline-offset: -2px; }
+
+@media (max-height: 700px) {
+  .calc-overlay { --calc-key-h: 44px; }
+  .calc-display { min-height: 80px; }
+  .calc-result { font-size: 2.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .calc-overlay, .calc-window, .calc-btn { transition: none; }
+}
