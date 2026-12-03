@@ -5,20 +5,17 @@
   if (!modal) return;
 
   var elResult = document.getElementById("calc-result");
-  var elExpr = document.getElementById("calc-expr");
   var btnMC = modal.querySelector('[data-action="mc"]');
   var btnMR = modal.querySelector('[data-action="mr"]');
-
-  var SYMBOL = { "+": "+", "-": "\u2212", "*": "\u00d7", "/": "\u00f7" };
   var MAX_DIGITS = 16;
 
   // ---------- stav ----------
   var cur = "0";        // právě zadávané / zobrazené číslo (interně s tečkou)
   var acc = null;       // první operand
   var op = null;        // čekající operace
-  var expr = "";        // řádek nad displejem
   var fresh = false;    // další číslice začne nové číslo
   var afterEquals = false;
+  var justOp = false;   // těsně po stisku operátoru (jen výměna operace)
   var lastOp = null, lastB = null; // opakované stisknutí "="
   var error = null;     // text chyby
   var mem = 0, hasMem = false;
@@ -55,7 +52,7 @@
 
   function setError(msg) {
     error = msg;
-    acc = null; op = null; expr = ""; fresh = true; afterEquals = false;
+    acc = null; op = null; fresh = true; afterEquals = false;
     lastOp = null; lastB = null;
     render();
   }
@@ -63,7 +60,6 @@
   function render() {
     var text = error ? error : fmt(cur);
     elResult.textContent = text;
-    elExpr.textContent = expr;
 
     var len = text.length;
     elResult.className = "calc-result" +
@@ -75,13 +71,12 @@
 
   function startNew() {
     if (error) { resetAll(); }
-    if (afterEquals) { expr = ""; lastOp = null; lastB = null; afterEquals = false; }
+    if (afterEquals) { lastOp = null; lastB = null; afterEquals = false; }
     if (fresh) { cur = "0"; fresh = false; }
   }
 
   function resetAll() {
-    cur = "0"; acc = null; op = null; expr = "";
-    fresh = false; afterEquals = false; lastOp = null; lastB = null; error = null;
+    cur = "0"; acc = null; op = null;     fresh = false; afterEquals = false; lastOp = null; lastB = null; error = null;
   }
 
   // ---------- akce ----------
@@ -99,13 +94,12 @@
 
     op: function (o) {
       if (error) return;
-      if (op && fresh && !afterEquals) {          // jen výměna operace
+      if (op && justOp) {          // jen výměna operace
         op = o;
-        expr = fmt(toStr(acc)) + " " + SYMBOL[o];
         return;
       }
       var val = parseFloat(cur);
-      if (op && !fresh) {
+      if (op) {
         var r = compute(acc, op, val);
         if (r === null) return setError("Nelze dělit nulou");
         acc = r;
@@ -114,7 +108,7 @@
         acc = val;
       }
       op = o;
-      expr = fmt(toStr(acc)) + " " + SYMBOL[o];
+      justOp = true;
       fresh = true;
       afterEquals = false;
       lastOp = null; lastB = null;
@@ -126,16 +120,13 @@
       if (op) {
         r = compute(acc, op, val);
         if (r === null) return setError("Nelze dělit nulou");
-        expr = fmt(toStr(acc)) + " " + SYMBOL[op] + " " + fmt(toStr(val)) + " =";
-        lastOp = op; lastB = val;
+                lastOp = op; lastB = val;
         op = null; acc = null;
       } else if (lastOp) {
         r = compute(val, lastOp, lastB);
         if (r === null) return setError("Nelze dělit nulou");
-        expr = fmt(toStr(val)) + " " + SYMBOL[lastOp] + " " + fmt(toStr(lastB)) + " =";
-      } else {
-        expr = fmt(toStr(val)) + " =";
-        r = val;
+              } else {
+                r = val;
       }
       cur = toStr(r);
       fresh = true;
@@ -147,11 +138,9 @@
       var val = parseFloat(cur), r;
       if (op) {
         r = clean(acc * val / 100);
-        expr = fmt(toStr(acc)) + " " + SYMBOL[op] + " " + fmt(toStr(r));
-      } else {
+              } else {
         r = 0;
-        expr = "0";
-      }
+              }
       cur = toStr(r);
       fresh = true;
     },
@@ -212,13 +201,13 @@
     }
     r = clean(r);
     if (r === null) return setError("Přetečení");
-    expr = (op ? fmt(toStr(acc)) + " " + SYMBOL[op] + " " : "") + label;
-    cur = toStr(r);
+        cur = toStr(r);
     fresh = true;
   }
 
   function run(action, value) {
     if (!actions[action]) return;
+    if (action !== "op") justOp = false;
     actions[action](value);
     render();
   }
@@ -229,8 +218,6 @@
     if (e.target.closest(".calc-btn")) e.preventDefault();
   });
   modal.addEventListener("click", function (e) {
-    if (e.target === modal) return close();                 // klik mimo okno
-    if (e.target.closest("[data-calc-close]")) return close();
     var btn = e.target.closest(".calc-btn");
     if (btn && !btn.disabled) run(btn.dataset.action, btn.dataset.value);
   });
@@ -254,7 +241,6 @@
   }
 
   document.addEventListener("keydown", function (e) {
-    if (modal.hidden) return;
     if (e.key === "Escape") { e.preventDefault(); return close(); }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
@@ -269,30 +255,12 @@
     run(m[0], m[1]);
   });
 
-  // ---------- otevření / zavření ----------
-  var lastFocus = null, closeTimer = null;
-
-  function open() {
-    clearTimeout(closeTimer);
-    lastFocus = document.activeElement;
-    modal.hidden = false;
-    document.body.classList.add("calc-lock");
-    requestAnimationFrame(function () { modal.classList.add("is-open"); });
-    render();
-    modal.querySelector(".calc-window").focus({ preventScroll: true });
-  }
-
+  // ---------- zavření okna ----------
   function close() {
-    modal.classList.remove("is-open");
-    document.body.classList.remove("calc-lock");
-    closeTimer = setTimeout(function () { modal.hidden = true; }, 150);
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    window.close();
+    // když okno nešlo zavřít (otevřeno jako běžná záložka), vrať se na web
+    setTimeout(function () { if (!window.closed) window.location.href = "/"; }, 150);
   }
-
-  document.addEventListener("click", function (e) {
-    var trigger = e.target.closest("[data-open-calculator]");
-    if (trigger) { e.preventDefault(); open(); }
-  });
 
   render();
 })();
