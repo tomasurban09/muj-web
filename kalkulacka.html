@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulačka</title>
+  <style>
+/* ===== Samostatná kalkulačka (vzhled jako ve Windows) ===== */
+:root {
+  --calc-bg: #202b2e;
+  --calc-num: #343f42;
+  --calc-num-hover: #3f4b4e;
+  --calc-fn: #2a3538;
+  --calc-fn-hover: #354144;
+  --calc-text: #ffffff;
+  --calc-muted: #8d9a9e;
+  --calc-eq: #a9a9a9;          /* barva tlačítka "=" */
+  --calc-eq-hover: #bdbdbd;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--calc-bg);
+  color: var(--calc-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.calc-app {
+  height: 100%;
+  min-width: 280px;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.calc-mode { padding: 0.9rem 1rem 0; font-size: 1.15rem; font-weight: 600; }
+
+/* --- displej --- */
+.calc-display {
+  flex: 1 1 0;
+  min-height: 90px;
+  padding: 0.5rem 1rem 0.75rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  text-align: right;
+  overflow: hidden;
+}
+.calc-result {
+  max-width: 100%;
+  font-size: 3.2rem;
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.calc-result.sm { font-size: 2.4rem; }
+.calc-result.xs { font-size: 1.8rem; }
+.calc-result.xxs { font-size: 1.35rem; }
+.calc-result.err { font-size: 1.6rem; }
+
+/* --- tlačítka --- */
+.calc-memory {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 0 4px 4px;
+}
+.calc-keys {
+  flex: 2.4 1 0;
+  min-height: 300px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap: 2px;
+  padding: 0 4px 4px;
+}
+
+.calc-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border: 0;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 1.2rem;
+  color: var(--calc-text);
+  background: var(--calc-fn);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.08s, transform 0.08s, box-shadow 0.08s, filter 0.08s;
+  -webkit-tap-highlight-color: transparent;
+}
+.calc-btn.num { background: var(--calc-num); font-weight: 600; font-size: 1.3rem; }
+.calc-btn.fn:hover { background: var(--calc-fn-hover); }
+.calc-btn.num:hover { background: var(--calc-num-hover); }
+.calc-btn i { font-family: "Times New Roman", Georgia, serif; font-size: 1.1em; }
+.calc-btn sup { font-size: 0.6em; align-self: center; transform: translateY(-0.7em); }
+
+.calc-btn .ico { width: 1.5rem; height: 1.5rem; }
+.calc-btn .rad { width: 0.85rem; height: 1.2rem; }
+.calc-btn .rad-x { border-top: 1.5px solid currentColor; line-height: 1; padding: 0 1px; margin-top: 0.1em; }
+
+.calc-btn.eq { background: var(--calc-eq); color: #111; }
+.calc-btn.eq .ico { width: 1.7rem; height: 1.7rem; }
+.calc-btn.eq:hover { background: var(--calc-eq-hover); }
+
+/* efekt "promáčknutí" při kliknutí / stisku klávesy */
+.calc-btn:active,
+.calc-btn.is-pressed {
+  transform: scale(0.94);
+  filter: brightness(0.78);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.calc-btn.calc-mem {
+  height: 32px;
+  background: transparent;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 4px;
+}
+.calc-btn.calc-mem:hover:not(:disabled) { background: var(--calc-fn); }
+.calc-btn.calc-mem:disabled { color: #5b686c; cursor: default; }
+.calc-btn.calc-mem:disabled:active { transform: none; filter: none; box-shadow: none; }
+
+.calc-btn:focus-visible { outline: 2px solid #8ab4ff; outline-offset: -2px; }
+
+@media (max-height: 520px) {
+  .calc-mode { padding-top: 0.4rem; font-size: 1rem; }
+  .calc-result { font-size: 2.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .calc-btn { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="calc-app" id="calculator">
+
+  <div class="calc-mode">Standardní</div>
+
+  <div class="calc-display" aria-live="polite">
+    <div class="calc-result" id="calc-result">0</div>
+  </div>
+
+  <div class="calc-memory">
+    <button type="button" class="calc-btn calc-mem" data-action="mc" disabled>MC</button>
+    <button type="button" class="calc-btn calc-mem" data-action="mr" disabled>MR</button>
+    <button type="button" class="calc-btn calc-mem" data-action="mplus">M+</button>
+    <button type="button" class="calc-btn calc-mem" data-action="mminus">M&minus;</button>
+    <button type="button" class="calc-btn calc-mem" data-action="ms">MS</button>
+  </div>
+
+  <div class="calc-keys">
+    <button type="button" class="calc-btn fn" data-action="percent">%</button>
+    <button type="button" class="calc-btn fn" data-action="ce">CE</button>
+    <button type="button" class="calc-btn fn" data-action="c">C</button>
+    <button type="button" class="calc-btn fn" data-action="back" aria-label="Smazat poslední znak">
+      <svg viewBox="0 0 24 24" class="ico"><path d="M8.5 5.5h11a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-11L3 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M11.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+
+    <button type="button" class="calc-btn fn" data-action="recip" aria-label="Převrácená hodnota"><i>&sup1;&frasl;</i><i>x</i></button>
+    <button type="button" class="calc-btn fn" data-action="sqr" aria-label="Druhá mocnina"><i>x</i><sup>2</sup></button>
+    <button type="button" class="calc-btn fn" data-action="sqrt" aria-label="Druhá odmocnina"><sup>2</sup><svg viewBox="0 0 14 20" class="rad"><path d="M1 12l2.5-1.5L6.5 17 13 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="rad-x">x</i></button>
+    <button type="button" class="calc-btn fn" data-action="op" data-value="/" aria-label="Dělení">
+      <svg viewBox="0 0 24 24" class="ico"><path d="M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="6" r="1.8" fill="currentColor"/><circle cx="12" cy="18" r="1.8" fill="currentColor"/></svg>
+    </button>
+
+    <button type="button" class="calc-btn num" data-action="digit" data-value="7">7</button>
+    <button type="button" class="calc-btn num" data-action="digit" data-value="8">8</button>
+    <button type="button" class="calc-btn num" data-action="digit" data-value="9">9</button>
+    <button type="button" class="calc-btn fn" data-action="op" data-value="*" aria-label="Násobení">
+      <svg viewBox="0 0 24 24" class="ico"><path d="M6.5 6.5l11 11m0-11l-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+
+    <button type="button" class="calc-btn num" data-action="digit" data-value="4">4</button>
+    <button type="button" class="calc-btn num" data-action="digit" data-value="5">5</button>
+    <button type="button" class="calc-btn num" data-action="digit" data-value="6">6</button>
+    <button type="button" class="calc-btn fn" data-action="op" data-value="-" aria-label="Odčítání">
+      <svg viewBox="0 0 24 24" class="ico"><path d="M5.5 12h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+
+    <button type="button" class="calc-btn num" data-action="digit" data-value="1">1</button>
+    <button type="button" class="calc-btn num" data-action="digit" data-value="2">2</button>
+    <button type="button" class="calc-btn num" data-action="digit" data-value="3">3</button>
+    <button type="button" class="calc-btn fn" data-action="op" data-value="+" aria-label="Sčítání">
+      <svg viewBox="0 0 24 24" class="ico"><path d="M5.5 12h13M12 5.5v13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+
+    <button type="button" class="calc-btn num" data-action="neg" aria-label="Změnit znaménko">
+      <svg viewBox="0 0 24 24" class="ico"><path d="M8 5v7M4.5 8.5h7M4.5 18h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M15 19.5l5-14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="calc-btn num" data-action="digit" data-value="0">0</button>
+    <button type="button" class="calc-btn num" data-action="decimal">,</button>
+    <button type="button" class="calc-btn eq" data-action="equals" aria-label="Rovná se">
+      <svg viewBox="0 0 24 24" class="ico"><path d="M5.5 9.5h13M5.5 14.5h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+</div>
+<script>
+(function () {
+  "use strict";
+
+  var modal = document.getElementById("calculator");
+  if (!modal) return;
+
+  var elResult = document.getElementById("calc-result");
+  var btnMC = modal.querySelector('[data-action="mc"]');
+  var btnMR = modal.querySelector('[data-action="mr"]');
+  var MAX_DIGITS = 16;
+
+  // ---------- stav ----------
+  var cur = "0";        // právě zadávané / zobrazené číslo (interně s tečkou)
+  var acc = null;       // první operand
+  var op = null;        // čekající operace
+  var fresh = false;    // další číslice začne nové číslo
+  var afterEquals = false;
+  var justOp = false;   // těsně po stisku operátoru (jen výměna operace)
+  var lastOp = null, lastB = null; // opakované stisknutí "="
+  var error = null;     // text chyby
+  var mem = 0, hasMem = false;
+
+  // ---------- pomocné funkce ----------
+  function clean(n) {
+    if (!isFinite(n)) return null;
+    return parseFloat(n.toPrecision(15));
+  }
+  function toStr(n) { return String(n); }
+
+  function fmt(str) {
+    str = String(str);
+    var neg = str.charAt(0) === "-";
+    if (neg) str = str.slice(1);
+    if (/e/i.test(str)) return (neg ? "-" : "") + str.replace(".", ",");
+    var parts = str.split(".");
+    var int = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+    var out = int + (parts.length > 1 ? "," + parts[1] : "");
+    return (neg ? "-" : "") + out;
+  }
+
+  function compute(a, o, b) {
+    var r;
+    if (o === "+") r = a + b;
+    else if (o === "-") r = a - b;
+    else if (o === "*") r = a * b;
+    else if (o === "/") {
+      if (b === 0) return null;
+      r = a / b;
+    }
+    return clean(r);
+  }
+
+  function setError(msg) {
+    error = msg;
+    acc = null; op = null; fresh = true; afterEquals = false;
+    lastOp = null; lastB = null;
+    render();
+  }
+
+  function render() {
+    var text = error ? error : fmt(cur);
+    elResult.textContent = text;
+
+    var len = text.length;
+    elResult.className = "calc-result" +
+      (error ? " err" : len > 19 ? " xxs" : len > 15 ? " xs" : len > 11 ? " sm" : "");
+
+    btnMC.disabled = !hasMem;
+    btnMR.disabled = !hasMem;
+  }
+
+  function startNew() {
+    if (error) { resetAll(); }
+    if (afterEquals) { lastOp = null; lastB = null; afterEquals = false; }
+    if (fresh) { cur = "0"; fresh = false; }
+  }
+
+  function resetAll() {
+    cur = "0"; acc = null; op = null;     fresh = false; afterEquals = false; lastOp = null; lastB = null; error = null;
+  }
+
+  // ---------- akce ----------
+  var actions = {
+    digit: function (d) {
+      startNew();
+      if (cur.replace(/[-.]/g, "").length >= MAX_DIGITS) return;
+      cur = cur === "0" ? d : cur + d;
+    },
+
+    decimal: function () {
+      startNew();
+      if (cur.indexOf(".") === -1) cur += ".";
+    },
+
+    op: function (o) {
+      if (error) return;
+      if (op && justOp) {          // jen výměna operace
+        op = o;
+        return;
+      }
+      var val = parseFloat(cur);
+      if (op) {
+        var r = compute(acc, op, val);
+        if (r === null) return setError("Nelze dělit nulou");
+        acc = r;
+        cur = toStr(acc);
+      } else {
+        acc = val;
+      }
+      op = o;
+      justOp = true;
+      fresh = true;
+      afterEquals = false;
+      lastOp = null; lastB = null;
+    },
+
+    equals: function () {
+      if (error) return;
+      var val = parseFloat(cur), r;
+      if (op) {
+        r = compute(acc, op, val);
+        if (r === null) return setError("Nelze dělit nulou");
+                lastOp = op; lastB = val;
+        op = null; acc = null;
+      } else if (lastOp) {
+        r = compute(val, lastOp, lastB);
+        if (r === null) return setError("Nelze dělit nulou");
+              } else {
+                r = val;
+      }
+      cur = toStr(r);
+      fresh = true;
+      afterEquals = true;
+    },
+
+    percent: function () {
+      if (error) return;
+      var val = parseFloat(cur), r;
+      if (op) {
+        r = clean(acc * val / 100);
+              } else {
+        r = 0;
+              }
+      cur = toStr(r);
+      fresh = true;
+    },
+
+    recip: function () { unary("recip"); },
+    sqr: function () { unary("sqr"); },
+    sqrt: function () { unary("sqrt"); },
+
+    neg: function () {
+      if (error || cur === "0") return;
+      cur = cur.charAt(0) === "-" ? cur.slice(1) : "-" + cur;
+    },
+
+    ce: function () {
+      if (error || afterEquals) return resetAll(), void 0;
+      cur = "0"; fresh = false;
+    },
+
+    c: function () { resetAll(); },
+
+    back: function () {
+      if (error) return resetAll();
+      if (fresh) return;
+      cur = cur.length > 1 && !(cur.length === 2 && cur.charAt(0) === "-")
+        ? cur.slice(0, -1) : "0";
+    },
+
+    mc: function () { mem = 0; hasMem = false; },
+    mr: function () {
+      if (!hasMem) return;
+      if (error) resetAll();
+      cur = toStr(mem); fresh = true;
+    },
+    mplus: function () {
+      if (error) return;
+      mem = clean(mem + parseFloat(cur)); hasMem = true; fresh = true;
+    },
+    mminus: function () {
+      if (error) return;
+      mem = clean(mem - parseFloat(cur)); hasMem = true; fresh = true;
+    },
+    ms: function () {
+      if (error) return;
+      mem = parseFloat(cur); hasMem = true; fresh = true;
+    }
+  };
+
+  function unary(kind) {
+    if (error) return;
+    var val = parseFloat(cur), r, label, shown = fmt(toStr(val));
+    if (kind === "sqr") { r = val * val; label = "sqr(" + shown + ")"; }
+    else if (kind === "recip") {
+      if (val === 0) return setError("Nelze dělit nulou");
+      r = 1 / val; label = "1/(" + shown + ")";
+    } else {
+      if (val < 0) return setError("Neplatný vstup");
+      r = Math.sqrt(val); label = "\u221a(" + shown + ")";
+    }
+    r = clean(r);
+    if (r === null) return setError("Přetečení");
+        cur = toStr(r);
+    fresh = true;
+  }
+
+  function run(action, value) {
+    if (!actions[action]) return;
+    if (action !== "op") justOp = false;
+    actions[action](value);
+    render();
+  }
+
+  // ---------- klikání myší ----------
+  modal.addEventListener("mousedown", function (e) {
+    // tlačítko nezíská fokus, takže Enter nespustí poslední kliknuté tlačítko
+    if (e.target.closest(".calc-btn")) e.preventDefault();
+  });
+  modal.addEventListener("click", function (e) {
+    var btn = e.target.closest(".calc-btn");
+    if (btn && !btn.disabled) run(btn.dataset.action, btn.dataset.value);
+  });
+
+  // ---------- klávesnice ----------
+  var KEYMAP = {
+    "+": ["op", "+"], "-": ["op", "-"], "*": ["op", "*"], "/": ["op", "/"],
+    "Enter": ["equals"], "=": ["equals"],
+    ",": ["decimal"], ".": ["decimal"],
+    "%": ["percent"],
+    "Backspace": ["back"], "Delete": ["ce"]
+  };
+
+  function flash(action, value) {
+    var sel = '.calc-btn[data-action="' + action + '"]' +
+      (value !== undefined ? '[data-value="' + value + '"]' : "");
+    var btn = modal.querySelector(sel);
+    if (!btn) return;
+    btn.classList.add("is-pressed");
+    setTimeout(function () { btn.classList.remove("is-pressed"); }, 120);
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { e.preventDefault(); return close(); }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    var m = null;
+    if (/^[0-9]$/.test(e.key)) m = ["digit", e.key];
+    else if (KEYMAP[e.key]) m = KEYMAP[e.key];
+    else if (e.key === "c" || e.key === "C") m = ["c"];
+    if (!m) return;
+
+    e.preventDefault();
+    flash(m[0], m[1]);
+    run(m[0], m[1]);
+  });
+
+  // ---------- zavření okna ----------
+  function close() {
+    window.close();
+    // když okno nešlo zavřít (otevřeno jako běžná záložka), vrať se na web
+    setTimeout(function () {
+      if (!window.closed && location.protocol !== "file:") window.location.href = "/";
+    }, 150);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
